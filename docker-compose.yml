@@ -1,0 +1,170 @@
+version: '3.9'
+
+services:
+  # MongoDB
+  mongo:
+    image: mongo:7.0
+    container_name: urbanbites-mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  # API Gateway
+  api-gateway:
+    build: ./api-gateway
+    container_name: urbanbites-gateway
+    environment:
+      PORT: 4000
+      JWT_SECRET: secret123
+    ports:
+      - "4000:4000"
+    depends_on:
+      - auth-service
+      - user-service
+      - restaurant-service
+      - menu-service
+      - cart-service
+      - order-service
+      - payment-service
+      - delivery-service
+      - notification-service
+      - review-service
+
+  # Auth Service
+  auth-service:
+    build: ./auth-service
+    container_name: urbanbites-auth
+    environment:
+      PORT: 5001
+      MONGO_URI: mongodb://admin:password@mongo:27017/urbanbites-auth?authSource=admin
+      JWT_SECRET: secret123
+    depends_on:
+      - mongo
+    ports:
+      - "5001:5001"
+
+  # User Service
+  user-service:
+    build: ./user-service
+    container_name: urbanbites-user
+    environment:
+      PORT: 5002
+      MONGO_URI: mongodb://admin:password@mongo:27017/urbanbites-user?authSource=admin
+    depends_on:
+      - mongo
+    ports:
+      - "5002:5002"
+
+  # Restaurant Service
+  restaurant-service:
+    build: ./restaurant-service
+    container_name: urbanbites-restaurant
+    environment:
+      PORT: 5003
+      MONGO_URI: mongodb://admin:password@mongo:27017/urbanbites-restaurant?authSource=admin
+    depends_on:
+      - mongo
+    ports:
+      - "5003:5003"
+
+  # Menu Service
+  menu-service:
+    build: ./menu-service
+    container_name: urbanbites-menu
+    environment:
+      PORT: 5004
+      MONGO_URI: mongodb://admin:password@mongo:27017/urbanbites-menu?authSource=admin
+    depends_on:
+      - mongo
+    ports:
+      - "5004:5004"
+
+  # Cart Service
+  cart-service:
+    build: ./cart-service
+    container_name: urbanbites-cart
+    environment:
+      PORT: 5005
+      MONGO_URI: mongodb://admin:password@mongo:27017/urbanbites-cart?authSource=admin
+    depends_on:
+      - mongo
+    ports:
+      - "5005:5005"
+
+  # Order Service
+  order-service:
+    build: ./order-service
+    container_name: urbanbites-order
+    environment:
+      PORT: 5006
+      MONGO_URI: mongodb://admin:password@mongo:27017/urbanbites-orders?authSource=admin
+    depends_on:
+      - mongo
+    ports:
+      - "5006:5006"
+
+  # Payment Service
+  payment-service:
+    build: ./payment-service
+    container_name: urbanbites-payment
+    environment:
+      PORT: 5007
+      MONGO_URI: mongodb://admin:password@mongo:27017/urbanbites-payments?authSource=admin
+    depends_on:
+      - mongo
+    ports:
+      - "5007:5007"
+
+  # Delivery Service
+  delivery-service:
+    build: ./delivery-service
+    container_name: urbanbites-delivery
+    environment:
+      PORT: 5008
+      MONGO_URI: mongodb://admin:password@mongo:27017/urbanbites-delivery?authSource=admin
+    depends_on:
+      - mongo
+    ports:
+      - "5008:5008"
+
+  # Notification Service
+  notification-service:
+    build: ./notification-service
+    container_name: urbanbites-notification
+    environment:
+      PORT: 5009
+      MONGO_URI: mongodb://admin:password@mongo:27017/urbanbites-notifications?authSource=admin
+    depends_on:
+      - mongo
+    ports:
+      - "5009:5009"
+
+  # Review Service
+  review-service:
+    build: ./review-service
+    container_name: urbanbites-review
+    environment:
+      PORT: 5010
+      MONGO_URI: mongodb://admin:password@mongo:27017/urbanbites-reviews?authSource=admin
+    depends_on:
+      - mongo
+    ports:
+      - "5010:5010"
+
+  # Frontend
+  frontend:
+    build: ./frontend
+    container_name: urbanbites-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api-gateway
+    environment:
+      VITE_API_BASE_URL: http://localhost:4000
+
+volumes:
+  mongo_data:
